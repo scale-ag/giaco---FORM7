@@ -1,0 +1,16 @@
+{
+  "_como_funciona": "Gasto lançado à mão para campanhas que ainda NÃO aparecem na aba 'Queries - FORM7' (ex.: nome sem 'FORM7'). Os valores são os do Gerenciador de Anúncios JÁ COM imposto: o build divide por TAX_FACTOR para o toggle 'Imposto Meta' da dash voltar ao número do Gerenciador. Se a campanha passar a existir na aba Queries (mesmo nome), o ajuste é IGNORADO automaticamente (evita contar em dobro). Para atualizar o acumulado, edite os números e faça push na main.",
+  "ajustes": [
+    {
+      "dia": "2026-12-18",
+      "campanha": "SDC | E2-CAP | P2-FRIO | LEAD | CBO | 2026-12-17 | NOVOS ADS",
+      "conjunto": "AUTO | ALL | 23 a 64 | BR | ABERTO",
+      "anuncio": "(total da campanha · ajuste manual)",
+      "gasto_com_imposto": 160.67,
+      "impressoes": 1144,
+      "cliques": 20,
+      "alcance": 1036,
+      "obs": "Print do Gerenciador (acumulado desde 17/12 até 18/12): 6 leads, CPL R$ 26,78, CPM R$ 140,45, freq. 1,10."
+    }
+  ]
+}

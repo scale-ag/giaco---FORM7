@@ -353,6 +353,46 @@ def cell(row, i):
 # --------------------------------------------------------------------------- #
 # Processamento -> registros brutos
 # --------------------------------------------------------------------------- #
+def load_ajustes_manuais(meta_existente):
+    """Gasto lançado à mão (build/ajustes_manuais.json) p/ campanhas que ainda não
+    aparecem na aba Queries. Valores vêm COM imposto (como no Gerenciador) e são
+    convertidos p/ "sem imposto" (÷ TAX_FACTOR) — o toggle da dash reaplica o fator.
+    Ajuste é ignorado se a campanha já existir na aba Queries (evita duplicar)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ajustes_manuais.json")
+    if not os.path.exists(path):
+        return []
+    try:
+        with open(path, encoding="utf-8") as f:
+            ajustes = (json.load(f) or {}).get("ajustes") or []
+    except (OSError, ValueError) as e:
+        print(f"AVISO: ajustes_manuais.json ilegível ({e}) — ignorado", file=sys.stderr)
+        return []
+    camps = {norm(m["camp"]) for m in meta_existente}
+    out = []
+    for a in ajustes:
+        camp = (a.get("campanha") or "").strip()
+        day = parse_date(str(a.get("dia") or ""))
+        if not camp or not day:
+            print(f"AVISO: ajuste manual sem campanha/dia válido: {a}", file=sys.stderr)
+            continue
+        if norm(camp) in camps:
+            print(f"  ajuste manual ignorado (campanha já está na aba Queries): {camp}", file=sys.stderr)
+            continue
+        out.append({
+            "d": day,
+            "camp": camp,
+            "adset": (a.get("conjunto") or "").strip() or "(sem conjunto)",
+            "ad": (a.get("anuncio") or "").strip() or "(sem anúncio)",
+            "sp": round(to_float(a.get("gasto_com_imposto")) / TAX_FACTOR, 4),
+            "im": to_float(a.get("impressoes")),
+            "cl": to_float(a.get("cliques")),
+            "rc": to_float(a.get("alcance")),
+        })
+        print(f"  ajuste manual aplicado: {camp} · {day} · R$ {to_float(a.get('gasto_com_imposto')):,.2f} (com imposto)",
+              file=sys.stderr)
+    return out
+
+
 def process(leads_rows, meta_rows):
     lheader = leads_rows[0] if leads_rows else []
     lidx = header_index(
@@ -427,6 +467,8 @@ def process(leads_rows, meta_rows):
             "cl": to_float(cell(row, midx["clicks"])),
             "rc": to_float(cell(row, midx["reach"])),
         })
+
+    meta.extend(load_ajustes_manuais(meta))
 
     dates = sorted({d for d in ([l["d"] for l in leads if l["d"]] + [m["d"] for m in meta if m["d"]])})
     now_brt = datetime.now(BRT)              # carimbo "ultima atualizacao" (hora local do gestor)
